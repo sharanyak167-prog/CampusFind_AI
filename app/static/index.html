@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFind AI — Intelligent Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-logo">CF</div>
+        <div>
+          <h1>CampusFind AI</h1>
+          <p class="subtitle">Intelligent Campus Lost &amp; Found Management System</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-auth-tab="login">Sign In</button>
+        <button class="tab-btn" data-auth-tab="register">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-identifier">College Email or USN / ID</label>
+          <input type="text" id="login-identifier" placeholder="e.g. sharanya@campus.edu or 4SO24CB050" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="e.g. Shreya V Shettigar" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-usn">USN / Faculty ID</label>
+            <input type="text" id="reg-usn" placeholder="e.g. 4SO24CB052" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-email">Campus Email</label>
+            <input type="email" id="reg-email" placeholder="name@campus.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-role">Role</label>
+            <select id="reg-role">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-dept">Department</label>
+            <input type="text" id="reg-dept" placeholder="e.g. CSBS" />
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone (Optional)</label>
+            <input type="text" id="reg-phone" placeholder="9876543210" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- App View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-logo sm">CF</div>
+        <div>
+          <span class="brand-title">CampusFind AI</span>
+          <span id="ai-mode-badge" class="badge badge-ai">AI Matching Ready</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="report">Report Item</button>
+        <button class="nav-btn" data-page="matches">AI Matches</button>
+        <button class="nav-btn" data-page="claims">Claims &amp; Verification</button>
+      </nav>
+      <div class="topbar-right">
+        <div class="notif-wrapper">
+          <button id="notif-toggle" class="btn btn-outline btn-sm">
+            Alerts <span id="notif-count" class="notif-pill hidden">0</span>
+          </button>
+          <div id="notif-dropdown" class="notif-dropdown hidden">
+            <div class="notif-header">Notifications</div>
+            <div id="notif-list" class="notif-list"></div>
+          </div>
+        </div>
+        <div class="user-pill">
+          <span id="user-display-name">User</span>
+          <small id="user-display-usn"></small>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Page: Dashboard -->
+      <section id="page-dashboard" class="page">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Lost Reports</span>
+            <strong id="stat-lost">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Found Reports</span>
+            <strong id="stat-found">0</strong>
+          </div>
+          <div class="stat-card accent">
+            <span class="stat-label">AI Matches</span>
+            <strong id="stat-matches">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Claims</span>
+            <strong id="stat-claims">0</strong>
+          </div>
+          <div class="stat-card success">
+            <span class="stat-label">Recovered Items</span>
+            <strong id="stat-resolved">0</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group">
+            <input type="text" id="filter-search" placeholder="Search title, description, location..." />
+            <select id="filter-type">
+              <option value="">All Types</option>
+              <option value="lost">Lost Items</option>
+              <option value="found">Found Items</option>
+            </select>
+            <select id="filter-category">
+              <option value="">All Categories</option>
+              <option value="ID Card">ID Card</option>
+              <option value="Wallet">Wallet</option>
+              <option value="Mobile Phone">Mobile Phone</option>
+              <option value="Keys">Keys</option>
+              <option value="Water Bottle">Water Bottle</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Books & Notes">Books &amp; Notes</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="filter-status">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="matched">Matched</option>
+              <option value="claim_pending">Claim Pending</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="navigateTo('report')">+ Report Lost / Found</button>
+        </div>
+
+        <div id="reports-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- Page: Report Item -->
+      <section id="page-report" class="page hidden">
+        <div class="panel">
+          <h2>Report a Lost or Found Item</h2>
+          <p class="muted">Our AI engine analyzes your description, photograph, campus location, and timestamp to suggest potential matches automatically.</p>
+
+          <form id="report-form" class="report-form">
+            <div class="type-toggle">
+              <label class="radio-card">
+                <input type="radio" name="report_type" value="lost" checked />
+                <span>Report Lost Item</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="report_type" value="found" />
+                <span>Report Found Item</span>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rep-title">Item Title</label>
+                <input type="text" id="rep-title" placeholder="e.g. Blue Milton Water Bottle" required />
+              </div>
+              <div class="form-group">
+                <label for="rep-category">Category</label>
+                <select id="rep-category" required>
+                  <option value="ID Card">ID Card</option>
+                  <option value="Wallet">Wallet</option>
+                  <option value="Mobile Phone">Mobile Phone</option>
+                  <option value="Keys">Keys</option>
+                  <option value="Water Bottle">Water Bottle</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Books & Notes">Books &amp; Notes</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rep-location">Campus Location</label>
+                <input type="text" id="rep-location" list="campus-locations" placeholder="e.g. Central Library, Main Canteen" required />
+                <datalist id="campus-locations">
+                  <option value="Central Library"></option>
+                  <option value="Main Canteen"></option>
+                  <option value="Academic Main Block"></option>
+                  <option value="CSBS Department"></option>
+                  <option value="Computer Lab 1"></option>
+                  <option value="Seminar Hall 2"></option>
+                  <option value="Auditorium"></option>
+                  <option value="Sports Complex"></option>
+                  <option value="Main Gate"></option>
+                  <option value="Admin Block"></option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label for="rep-date">Approximate Date &amp; Time</label>
+                <input type="datetime-local" id="rep-date" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="rep-description">Detailed Description</label>
+              <textarea id="rep-description" rows="3" placeholder="Describe color, brand, unique marks, stickers, or contents..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rep-hint">Ownership Verification Hint (Optional)</label>
+                <input type="text" id="rep-hint" placeholder="e.g. Specific sticker, lockscreen, or serial detail" />
+              </div>
+              <div class="form-group">
+                <label for="rep-image">Item Photograph (Optional, used by CLIP Vision)</label>
+                <input type="file" id="rep-image" accept="image/*" />
+              </div>
+            </div>
+
+            <div id="image-preview-box" class="image-preview hidden">
+              <img id="image-preview-el" alt="Preview" />
+            </div>
+
+            <div id="report-feedback" class="alert hidden"></div>
+            <button type="submit" id="report-submit-btn" class="btn btn-primary">Submit Report &amp; Run AI Matching</button>
+          </form>
+        </div>
+
+        <div id="instant-matches-box" class="panel hidden">
+          <h3>Instant AI Match Suggestions</h3>
+          <div id="instant-matches-list" class="matches-list"></div>
+        </div>
+      </section>
+
+      <!-- Page: AI Matches -->
+      <section id="page-matches" class="page hidden">
+        <div class="section-head">
+          <div>
+            <h2>AI-Ranked Potential Matches</h2>
+            <p class="muted">Combined similarity using NLP (Sentence Transformers), Computer Vision (CLIP), Campus Location, and Date Proximity.</p>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="matches-mine-only" /> Show only my reports
+          </label>
+        </div>
+        <div id="matches-list" class="matches-list"></div>
+      </section>
+
+      <!-- Page: Claims & Verification -->
+      <section id="page-claims" class="page hidden">
+        <div class="section-head">
+          <div>
+            <h2>Ownership Verification &amp; Recovery</h2>
+            <p class="muted">Review incoming ownership claims for items you found, or track claims you submitted.</p>
+          </div>
+        </div>
+        <div id="claims-list" class="claims-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Claim Modal -->
+  <div id="claim-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Initiate Ownership Claim</h3>
+        <button class="btn btn-outline btn-xs" onclick="closeClaimModal()">Close</button>
+      </div>
+      <p id="claim-modal-item" class="muted"></p>
+      <form id="claim-form">
+        <input type="hidden" id="claim-found-id" />
+        <input type="hidden" id="claim-lost-id" />
+        <input type="hidden" id="claim-match-id" />
+        <div class="form-group">
+          <label for="claim-proof">Ownership Verification Details</label>
+          <textarea id="claim-proof" rows="3" placeholder="Provide unique details (stickers, contents, serial number, lockscreen) to prove ownership..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="claim-contact">Contact Phone / Email</label>
+          <input type="text" id="claim-contact" placeholder="Phone or email for handover" />
+        </div>
+        <div id="claim-modal-error" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Claim for Verification</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

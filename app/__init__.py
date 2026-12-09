@@ -1,0 +1,1 @@
+# CampusFind AI package
